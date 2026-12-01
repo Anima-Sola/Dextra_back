@@ -5,7 +5,6 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { JEV_URL, JEV_MODEL, JEV_HEADER } from './data/jev.api.constants.js';
-import { DECISION_QUESTIONS } from './decision.schema.js';
 import { JevRequestBody, JevResponse } from './data/jev.interfaces.js';
 
 @Injectable()
