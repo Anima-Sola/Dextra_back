@@ -18,13 +18,14 @@ import {
 export class DeepSeekService {
   private readonly logger = new Logger(DeepSeekService.name);
 
-  async evaluate(message: string): Promise<DeepSeekResponse> {
+  async chat(messages: string[]): Promise<DeepSeekResponse> {
     const body: DeepSeekRequest = {
       model: DEEPSEEK_MODEL,
+      thinking: { type: 'disabled' },
       messages: [
         {
           role: 'user',
-          content: message,
+          content: messages.join('\n'),
         },
       ],
     };
@@ -54,7 +55,7 @@ export class DeepSeekService {
       const result = await response.json();
       return result;
     } catch (error) {
-      this.logger.error('Decision evaluation failed', error);
+      this.logger.error('Chat request failed', error);
 
       if (
         error instanceof InternalServerErrorException ||
@@ -63,7 +64,7 @@ export class DeepSeekService {
         throw error;
       }
 
-      throw new ServiceUnavailableException('Unable to evaluate user message');
+      throw new ServiceUnavailableException('Unable to chat with DeepSeek');
     }
   }
 }

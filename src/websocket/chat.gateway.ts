@@ -14,6 +14,8 @@ import type {
 import { JevService } from '../ai/jev/jev.service.js';
 import { DeepSeekService } from '../ai/DeepSeekV4.1Flash1017/deepseek.service.js';
 
+const messages: string[] = [];
+
 @WebSocketGateway({ path: '/ws' })
 export class ChatGateway {
   @WebSocketServer()
@@ -29,7 +31,8 @@ export class ChatGateway {
     @MessageBody() data: MessageType & { text?: string },
     @ConnectedSocket() client: Socket,
   ): Promise<MessageType | { text: string }> {
-    console.log('Received message:', data);
+    //console.log('Received message:', data);
+    console.log('All messages:', messages);
 
     if (typeof data.text === 'string') {
       return { text: data.text };
@@ -44,14 +47,18 @@ export class ChatGateway {
 
     client.emit('message:delivered', messageDeliveredResponse);
 
+    messages.push(data.content);
+
     //const jevResponse = await this.jevService.evaluate(data.content);
-    const deepResponse = await this.deepseekService.evaluate(data.content);
+    const deepResponse = await this.deepseekService.chat(messages);
+
+    messages.push(deepResponse.choices[0].message.content || "Пусто");
 
     const response: MessageType = {
       chatId: data.chatId,
       messageId: uuidv4(),
       createdAt: new Date(),
-      content: JSON.stringify(deepResponse),
+      content: JSON.stringify(deepResponse.choices[0].message.content),
       userId: data.userId,
       type: 'income',
       status: 'delivered',
