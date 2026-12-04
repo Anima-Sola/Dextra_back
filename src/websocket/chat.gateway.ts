@@ -13,6 +13,8 @@ import type {
 } from '../constants/types.js';
 import { JevService } from '../ai/jev/jev.service.js';
 import { DeepSeekService } from '../ai/DeepSeekV4.1Flash1017/deepseek.service.js';
+import { McpCatalogService } from '../mcp/mcp.catalog.ru/mcp.catalog.service.js';
+import {SearchServersService} from '../mcp/mcp.catalog.ru/tools/search.servers/searchservers.service.js';
 
 const messages: string[] = [];
 
@@ -24,6 +26,8 @@ export class ChatGateway {
   constructor(
     private readonly jevService: JevService,
     private readonly deepseekService: DeepSeekService,
+    private readonly mcpService: McpCatalogService,
+    private readonly searchServersService: SearchServersService,
   ) {}
 
   @SubscribeMessage('message')
@@ -33,6 +37,14 @@ export class ChatGateway {
   ): Promise<MessageType | { text: string }> {
     //console.log('Received message:', data);
     console.log('All messages:', messages);
+    /*void this.mcpService.listTools().then(
+      (tools) => {
+        console.log('Available tools:', JSON.stringify(tools));
+      },
+      (error) => {
+        console.warn('Не удалось получить список MCP-инструментов:', error);
+      },
+    );*/
 
     if (typeof data.text === 'string') {
       return { text: data.text };
@@ -49,16 +61,26 @@ export class ChatGateway {
 
     messages.push(data.content);
 
-    //const jevResponse = await this.jevService.evaluate(data.content);
-    const deepResponse = await this.deepseekService.chat(messages);
+    this.searchServersService.searchServers(data.content, 5).then(
+      (result) => {
+        console.log('Search servers result:', JSON.stringify(result));
+      },
+      (error) => {
+        console.warn('Error searching servers:', error);
+      },
+    );
 
-    messages.push(deepResponse.choices[0].message.content || "Пусто");
+    //const jevResponse = await this.jevService.evaluate(data.content);
+    //const deepResponse = await this.deepseekService.chat(messages);
+    const result = /*deepResponse.choices[0].message.content ||*/ 'Пусто';
+
+    messages.push(result);
 
     const response: MessageType = {
       chatId: data.chatId,
       messageId: uuidv4(),
       createdAt: new Date(),
-      content: JSON.stringify(deepResponse.choices[0].message.content),
+      content: JSON.stringify(result),
       userId: data.userId,
       type: 'income',
       status: 'delivered',
