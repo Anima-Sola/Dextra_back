@@ -1,4 +1,4 @@
-type Content = string | { [key: string]: unknown } | unknown[];
+export type Content = string | { [key: string]: unknown } | unknown[];
 
 interface NoulQuestion {
   type: 'noul';
@@ -41,7 +41,7 @@ interface ScoreAnswer {
   probabilities: Record<string, number>;
 }
 
-type Answer = NoulAnswer | ChoiceAnswer | ScoreAnswer;
+export type Answer = NoulAnswer | ChoiceAnswer | ScoreAnswer;
 type Question = NoulQuestion | ChoiceQuestion | ScoreQuestion;
 type Questions = Record<string, Question>;
 
@@ -50,7 +50,7 @@ interface Usage {
   output_tokens: number;
 }
 
-export interface JevRequestBody {
+export interface JevRequest {
   model: string;
   state: Content;
   questions: Questions;
@@ -58,6 +58,6 @@ export interface JevRequestBody {
 
 export interface JevResponse {
   model: string;
-  answers: Answer;
+  answers: Record<string, Answer>;
   usage: Usage;
 }

@@ -1,13 +1,11 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import { ChatGateway } from './websocket/chat.gateway.js';
-import { AiModule } from './ai/ai.module.js';
-import { McpCommonModule } from './mcp/mcp.common.module.js';
+import { AgentModule } from './agent/agent.module.js';
 
 @Module({
-  imports: [AiModule, McpCommonModule],
+  imports: [AgentModule],
   controllers: [AppController],
-  providers: [AppService, ChatGateway],
+  providers: [AppService],
 })
 export class AppModule {}
