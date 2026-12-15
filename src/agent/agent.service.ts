@@ -13,7 +13,7 @@ export class AgentService {
     private readonly mcpService: McpCatalogService,
   ) {}
 
-  async findMCPServer(
+  async findMCPCatalogServer(
     message: string,
   ): Promise<null | IStructuredSearchServerResult> {
     const searchResult = await this.mcpService.searchServers(message);

@@ -10,6 +10,7 @@ export interface IMCPCatalogServer {
   repo: string;
   homepage: string;
   package: string | null;
+  endpoint?: string;
   language: string | null;
   license: string | null;
   stars: number;
